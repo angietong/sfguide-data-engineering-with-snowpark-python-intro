@@ -1,9 +1,9 @@
 # SnowSQL config
 
 [connections.dev]
-accountname = oijkgmj-hi27521
-username = angietong
-password = Hoyin001$#
+accountname = ${SNOWSQL_ACCOUNT}
+username = ${SNOWSQL_USER}
+password = ${SNOWSQL_PWD}
 rolename = HOL_ROLE
 warehousename = HOL_WH
 dbname = HOL_DB
