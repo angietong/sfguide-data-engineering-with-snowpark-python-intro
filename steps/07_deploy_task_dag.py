@@ -50,15 +50,21 @@ def create_tasks_procedurally(session: Session) -> str:
     task3_entity.predecessors = [task2_entity.name]
 
     # Create the tasks in Snowflake
-    task1 = tasks.create(task1_entity, mode="orReplace")
-    task2 = tasks.create(task2_entity, mode="orReplace")
-    task3 = tasks.create(task3_entity, mode="orReplace")
+    try:
+        task1 = tasks.create(task1_entity, mode="orReplace")
+        task2 = tasks.create(task2_entity, mode="orReplace")
+        task3 = tasks.create(task3_entity, mode="orReplace")
+    except Exception as e:
+        raise RuntimeError(f"Failed to create tasks in Snowflake: {e}") from e
 
     # List the tasks in Snowflake
     for t in tasks.iter(like="%task"):
         print(f"Definition of {t.name}: \n\n", t.name, t.definition, sep="", end="\n\n--------------------------\n\n")
 
-    task1.execute()
+    try:
+        task1.execute()
+    except Exception as e:
+        raise RuntimeError(f"Failed to execute root task '{task1_entity.name}': {e}") from e
 
 #    task1.get_current_graphs()
 
@@ -93,13 +99,19 @@ def main(session: Session) -> str:
         dag_task3 >> dag_task2
 
     # Create the DAG in Snowflake
-    dag_op.deploy(dag, mode="orreplace")
+    try:
+        dag_op.deploy(dag, mode="orreplace")
+    except Exception as e:
+        raise RuntimeError(f"Failed to deploy DAG '{dag_name}': {e}") from e
 
     dagiter = dag_op.iter_dags(like='hol_dag%')
     for dag_name in dagiter:
         print(dag_name)
 
-    dag_op.run(dag)
+    try:
+        dag_op.run(dag)
+    except Exception as e:
+        raise RuntimeError(f"Failed to run DAG '{dag.name}': {e}") from e
 
 #    dag_op.delete(dag)
 
@@ -118,9 +130,10 @@ if __name__ == '__main__':
     from utils import snowpark_utils
     session = snowpark_utils.get_snowpark_session()
 
-    if len(sys.argv) > 1:
-        print(main(session, *sys.argv[1:]))  # type: ignore
-    else:
-        print(main(session))  # type: ignore
-
-    session.close()
+    try:
+        if len(sys.argv) > 1:
+            print(main(session, *sys.argv[1:]))  # type: ignore
+        else:
+            print(main(session))  # type: ignore
+    finally:
+        session.close()
