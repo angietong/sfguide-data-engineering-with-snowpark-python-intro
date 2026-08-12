@@ -4,6 +4,15 @@
 # Snowpark specific files
 creds.json
 
+# Cryptographic key material
+*.p8
+*.pub
+*.pem
+*.key
+
+# SnowSQL config (may contain credentials)
+.snowsql/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

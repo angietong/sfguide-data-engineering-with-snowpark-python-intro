@@ -16,10 +16,10 @@ jobs:
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
 
       - name: Setup Python 3.10
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f # v5.1.1
         with:
           python-version: '3.10'
 
@@ -36,6 +36,8 @@ jobs:
           SNOWSQL_DATABASE: ${{ secrets.SNOWSQL_DATABASE }}
         run: |
           cd $GITHUB_WORKSPACE
+          touch config
+          chmod 600 config
           echo "[connections.dev]" > config
           echo "accountname = $SNOWSQL_ACCOUNT" >> config
           echo "username = $SNOWSQL_USER" >> config
